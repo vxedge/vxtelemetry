@@ -47,8 +47,8 @@ cargo test          # includes an ingest → collect end-to-end test
 
 ## What it produces
 
-These archives are the `results/*.zip` inputs that every analysis notebook in
-[`vxperiments`](https://github.com/vxedge/vxperiments) reads. Each archive carries the
+These archives are the `results/*.zip` inputs that vxedge judges, and that the frozen summaries in
+[`vxperiments`](https://github.com/vxedge/vxperiments) came from. Each archive carries the
 manifest sha256 that the frozen summaries quote.
 
 ## Links

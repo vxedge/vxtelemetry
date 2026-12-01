@@ -8,6 +8,7 @@ All notable changes to this repo are documented here. Format follows
 
 ### Changed
 
+- `README.md`: archives are judged by vxedge, not read by analysis notebooks.
 - vxedge is described as a virtual vehicle with environmental parity, for packaged, measured SDV experiments;
   5G slicing is one family of its measured cases. `README.md` and the `CITATION.cff` title use the
   wording registered in `docs/FACTS.md` (`project.summary`, `project.description`). No identifier, API or
