@@ -14,6 +14,11 @@ All notable changes to this repo are documented here. Format follows
   wording registered in `docs/FACTS.md` (`project.summary`, `project.description`). No identifier, API or
   result changes.
 
+### Security
+
+- `serde_json` 1.0.157 for RUSTSEC-2026-0649, -0650 and -0659. `pin-project-lite` 0.2.19 and `serde` 1.0.230 replace
+  yanked releases.
+
 ## [0.11.0] - 2026-11-16
 
 `collect` keeps the archives of concurrent runs apart: it records the run's instance slot in `metadata.json`
