@@ -13,10 +13,18 @@ use std::time::Duration;
 use vxtelemetry::workspace_view::WorkspaceView;
 use vxtelemetry::{ingest, metadata, sample};
 
+/// `--version`: the version, then the build profile, which vxedged records with a run's results.
+/// `debug` is a build with debug assertions on.
+const VERSION: &str = if cfg!(debug_assertions) {
+    concat!(env!("CARGO_PKG_VERSION"), " (debug)")
+} else {
+    concat!(env!("CARGO_PKG_VERSION"), " (release)")
+};
+
 #[derive(Parser)]
 #[command(
     name = "vxtelemetry",
-    version,
+    version = VERSION,
     about = "vxedge telemetry ingestion + results archiving"
 )]
 struct Cli {
