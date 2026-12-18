@@ -12,6 +12,7 @@ All notable changes to this repo are documented here. Format follows
   elapsed time. Avoid CPU deltas across missed scans, PID reuse and counter
   resets. Read RSS in kernel-reported KiB. Add optional host PSI totals with
   `sample --host-pressure`.
+  See the [Linux sampling validation record](VALIDATION.md).
 
 - `README.md`: archives are judged by vxedge, not read by analysis notebooks.
 - vxedge is described as a virtual vehicle with environmental parity, for packaged, measured SDV experiments;

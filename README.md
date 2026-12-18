@@ -1,5 +1,7 @@
 # vxtelemetry
 
+[Changelog](CHANGELOG.md) · [Validation status](VALIDATION.md)
+
 Telemetry ingestion, Prometheus export, and reproducible results archiving for vxedge experiments. Ingestion rate and completeness are reported as metrics in their own right.
 
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
