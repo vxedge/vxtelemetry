@@ -58,3 +58,20 @@ manifest sha256 that the frozen summaries quote.
 - Results: [`docs/RESULTS.md`](https://github.com/vxedge/docs/blob/main/RESULTS.md)
 - Contributing: [CONTRIBUTING](https://github.com/vxedge/.github/blob/main/CONTRIBUTING.md) · Security: [SECURITY](https://github.com/vxedge/.github/blob/main/SECURITY.md)
 - License: Apache-2.0 ([`LICENSE`](LICENSE))
+
+### Process sampling scope
+
+The Linux sampler records the observer-visible PID, parent PID, boot-relative
+start ticks, clock ticks per second, thread count, RSS in KiB and measured
+monotonic interval in nanoseconds. The wall timestamp refers to the process
+observation. A CPU rate requires consecutive observations of the same label,
+PID and start ticks without a counter reset. One fully occupied CPU is 100%.
+A parent PID alone cannot prove a parent identity across samples. Keep the
+capture local to its host boot and PID namespace. A restart requires a separate
+workload lifecycle record. Command lines are matched locally and omitted.
+
+With a fresh output directory, `vxtelemetry sample --host-pressure` additionally
+writes `host-pressure.jsonl`. Each row includes the Unix millisecond timestamp
+and Linux PSI cumulative **some** totals for CPU, memory and I/O in microseconds.
+Unsupported counters are null. Compare successive totals within one boot only.
+These describe the host as a whole. They cannot attribute a stall to a guest.

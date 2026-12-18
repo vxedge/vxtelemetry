@@ -8,6 +8,11 @@ All notable changes to this repo are documented here. Format follows
 
 ### Changed
 
+- Process samples include start ticks, parent PID, thread count and observed
+  elapsed time. Avoid CPU deltas across missed scans, PID reuse and counter
+  resets. Read RSS in kernel-reported KiB. Add optional host PSI totals with
+  `sample --host-pressure`.
+
 - `README.md`: archives are judged by vxedge, not read by analysis notebooks.
 - vxedge is described as a virtual vehicle with environmental parity, for packaged, measured SDV experiments;
   5G slicing is one family of its measured cases. `README.md` and the `CITATION.cff` title use the
