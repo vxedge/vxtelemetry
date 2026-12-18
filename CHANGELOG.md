@@ -6,6 +6,12 @@ All notable changes to this repo are documented here. Format follows
 
 ## [Unreleased]
 
+### Added
+
+- `--version` ends in the build profile, `(debug)` or `(release)`, as in `vxtelemetry 0.11.0 (release)`, as the
+  vxagents tools' do. vxedged records it in a run's `tools.json`, where vxtelemetry's profile was `unknown`. `debug`
+  means a build with debug assertions on.
+
 ### Changed
 
 - Process samples include start ticks, parent PID, thread count and observed

@@ -114,3 +114,23 @@ fn verify_exit_codes_tell_checked_failed_and_not_checkable_apart() {
 
     std::fs::remove_dir_all(&root).ok();
 }
+
+/// `--version` names the build profile, which vxedged records in a run's `tools.json`.
+#[test]
+fn version_names_the_build_profile() {
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_vxtelemetry"))
+        .arg("--version")
+        .output()
+        .expect("vxtelemetry runs");
+    assert!(out.status.success());
+    let line = String::from_utf8(out.stdout).expect("utf-8");
+    let profile = if cfg!(debug_assertions) {
+        "debug"
+    } else {
+        "release"
+    };
+    assert_eq!(
+        line.trim(),
+        format!("vxtelemetry {} ({profile})", env!("CARGO_PKG_VERSION"))
+    );
+}
