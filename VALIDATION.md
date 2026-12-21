@@ -13,3 +13,9 @@ resets, PID reuse, malformed process names and unavailable PSI counters.
 The tests establish local sampler behavior. Guest process identity, workload
 restart attribution and per-device pressure require additional evidence.
 The optional PSI stream describes the sampling host.
+
+## 21 December 2026 · Integrated checks
+
+Revision `ec7b014` includes the build profile change from #65. The workspace
+build, all 65 tests, formatting, Clippy with warnings denied and dependency
+checks passed together. The Linux sampler evidence retains the scope above.
