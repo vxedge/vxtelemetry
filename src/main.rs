@@ -48,6 +48,9 @@ enum Cmd {
     },
     /// Sample CPU%/RSS of processes matched by cmdline regex (label=regex).
     Sample {
+        /// Include system-wide Linux pressure counters in host-pressure.jsonl.
+        #[arg(long)]
+        host_pressure: bool,
         #[arg(long = "match", required = true)]
         matchers: Vec<String>,
         #[arg(long)]
@@ -162,6 +165,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         Cmd::Sample {
+            host_pressure,
             matchers,
             out_dir,
             interval_ms,
@@ -169,11 +173,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         } => {
             let parsed: Result<Vec<_>, _> =
                 matchers.iter().map(|m| sample::Matcher::parse(m)).collect();
-            let summary = sample::run_sample(
+            let summary = sample::sample_with_pressure(
                 &parsed?,
                 &out_dir,
                 Duration::from_millis(interval_ms.max(100)),
                 Duration::from_secs(duration_s),
+                host_pressure,
             )
             .await?;
             println!("{}", serde_json::to_string_pretty(&summary)?);
