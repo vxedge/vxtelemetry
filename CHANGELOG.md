@@ -6,30 +6,39 @@ All notable changes to this repo are documented here. Format follows
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-24
+
+`sample` measures CPU over the time that passed between two observations of the same process, and can record host
+pressure. Each row has five new fields; the existing fields keep their names and units. `--version` names the build
+profile. `serde_json` 1.0.157 for security advisories.
+
 ### Added
 
-- `--version` ends in the build profile, `(debug)` or `(release)`, as in `vxtelemetry 0.11.0 (release)`, as the
+- `sample --host-pressure` writes `host-pressure.jsonl`: the host's cumulative Linux PSI `some` totals for CPU, memory
+  and I/O, in microseconds. A counter the host does not have is null (#68).
+- Process samples have `parent_pid`, `start_ticks`, `clock_ticks_per_second`, `threads` and `elapsed_ns` (#68).
+- `--version` ends in the build profile, `(debug)` or `(release)`, as in `vxtelemetry 0.12.0 (release)`, as the
   vxagents tools' do. vxedged records it in a run's `tools.json`, where vxtelemetry's profile was `unknown`. `debug`
-  means a build with debug assertions on.
+  means a build with debug assertions on (#65).
 
 ### Changed
 
-- Process samples include start ticks, parent PID, thread count and observed
-  elapsed time. Avoid CPU deltas across missed scans, PID reuse and counter
-  resets. Read RSS in kernel-reported KiB. Add optional host PSI totals with
-  `sample --host-pressure`.
-  See the [Linux sampling validation record](VALIDATION.md).
+- A process gets a CPU sample only when two consecutive scans see the same process. A missed scan, a reused PID or a
+  counter reset gives no sample. A row's timestamp is the time of its own observation, no longer the scan's (#68).
+- `sample` stops with an error when the interval is zero, or when `getconf` cannot give the clock tick rate. It assumed
+  100 Hz before (#68).
+- `zip` 9.6.1 (#59).
 
-- `README.md`: archives are judged by vxedge, not read by analysis notebooks.
-- vxedge is described as a virtual vehicle with environmental parity, for packaged, measured SDV experiments;
-  5G slicing is one family of its measured cases. `README.md` and the `CITATION.cff` title use the
-  wording registered in `docs/FACTS.md` (`project.summary`, `project.description`). No identifier, API or
-  result changes.
+### Fixed
+
+- CPU percentages divide by the measured interval. They divided by the configured one, so a late scan skewed them.
+  See the [validation record](VALIDATION.md) (#68).
+- RSS is read in KiB from the kernel. It assumed 4 KiB pages, so it was too low on a host with larger pages (#68).
 
 ### Security
 
 - `serde_json` 1.0.157 for RUSTSEC-2026-0649, -0650 and -0659. `pin-project-lite` 0.2.19 and `serde` 1.0.230 replace
-  yanked releases.
+  yanked releases (#64).
 
 ## [0.11.0] - 2026-11-16
 
