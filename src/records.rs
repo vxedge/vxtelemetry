@@ -55,6 +55,10 @@ pub const HOST: &str = "host";
 #[derive(Debug, Clone, Default)]
 pub struct Entities {
     by_target: BTreeMap<String, String>,
+    /// Where to read a target from, when that is not the target itself: `scrape_via` maps a
+    /// node's exporter, on an address only its slice reaches, to the page of vxedged's exporter
+    /// that reads it inside the node's namespace.
+    via: BTreeMap<String, String>,
     logs: Vec<crate::logs::Source>,
 }
 
@@ -68,7 +72,7 @@ impl Entities {
         let Ok(list) = serde_json::from_str::<Vec<serde_json::Value>>(&text) else {
             return Self::default();
         };
-        let (mut by_target, mut logs) = (BTreeMap::new(), Vec::new());
+        let (mut by_target, mut via, mut logs) = (BTreeMap::new(), BTreeMap::new(), Vec::new());
         for e in &list {
             let Some(path) = e["path"].as_str() else {
                 continue;
@@ -76,6 +80,11 @@ impl Entities {
             for t in e["scrape_targets"].as_array().into_iter().flatten() {
                 if let Some(t) = t.as_str() {
                     by_target.insert(t.to_string(), path.to_string());
+                }
+            }
+            for (t, v) in e["scrape_via"].as_object().into_iter().flatten() {
+                if let Some(v) = v.as_str() {
+                    via.insert(t.clone(), v.to_string());
                 }
             }
             for l in e["logs"].as_array().into_iter().flatten() {
@@ -89,7 +98,11 @@ impl Entities {
                 });
             }
         }
-        Self { by_target, logs }
+        Self {
+            by_target,
+            via,
+            logs,
+        }
     }
 
     /// Every log file the list names, with its entity.
@@ -100,6 +113,12 @@ impl Entities {
     /// Every target the list binds.
     pub fn targets(&self) -> impl Iterator<Item = &str> {
         self.by_target.keys().map(String::as_str)
+    }
+
+    /// The address to dial for `target`: its `scrape_via` page, or the target itself. The
+    /// target stays its identity: its entity, whether it is optional, and its gaps.
+    pub fn dial<'a>(&'a self, target: &'a str) -> &'a str {
+        self.via.get(target).map_or(target, String::as_str)
     }
 
     pub fn of(&self, target: &str) -> &str {

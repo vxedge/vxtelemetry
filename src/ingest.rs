@@ -88,7 +88,7 @@ async fn scrape_round_into(
     let mut lines = String::new();
 
     for target in targets {
-        match scrape::fetch_metrics(&target.address).await {
+        match scrape::fetch_metrics(entities.dial(&target.address)).await {
             Ok(body) => {
                 if target.optional {
                     stats.optional_scrapes_ok += 1;
@@ -335,6 +335,57 @@ mod tests {
         );
         assert!(
             matches!(&recs[2], crate::records::Record::Gap { entity, .. } if entity == "host"),
+            "{recs:?}"
+        );
+        std::fs::remove_dir_all(&dir).ok();
+    }
+    /// A target `scrape_via` maps elsewhere is dialed there, and stays itself: its samples and
+    /// its gap name the entity the target is bound to, and the gap names the target.
+    #[tokio::test]
+    async fn a_target_is_read_through_its_scrape_via_page() {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let page = format!(
+            "{}/runs/0/targets/10.9.0.2:9470",
+            listener.local_addr().unwrap()
+        );
+        tokio::spawn(serve(listener, "vxtest_frames_total 7\n"));
+        let (_held, dead) = dead_addr().await;
+        let dir = tmp_dir("via").await;
+        std::fs::write(
+            dir.join("entities.json"),
+            format!(
+                r#"[{{"path":"car/_/hpc","kind":"node",
+                     "scrape_targets":["10.9.0.2:9470","10.9.0.3:9470"],
+                     "scrape_via":{{"10.9.0.2:9470":"{page}","10.9.0.3:9470":"{dead}"}}}}]"#
+            ),
+        )
+        .unwrap();
+        let targets = vec![
+            ScrapeTarget {
+                address: "10.9.0.2:9470".into(),
+                optional: false,
+            },
+            ScrapeTarget {
+                address: "10.9.0.3:9470".into(),
+                optional: false,
+            },
+        ];
+        let mut stats = IngestStats::default();
+        scrape_round(&targets, &dir, &mut stats).await.unwrap();
+        assert_eq!((stats.scrapes_ok, stats.scrapes_failed), (1, 1));
+        let text = std::fs::read_to_string(dir.join("records.jsonl")).unwrap();
+        let recs: Vec<crate::records::Record> = text
+            .lines()
+            .map(|l| serde_json::from_str(l).unwrap())
+            .collect();
+        assert!(
+            matches!(&recs[0], crate::records::Record::Sample { entity, metric, value, .. }
+            if entity == "car/_/hpc" && metric == "vxtest_frames_total" && *value == 7.0),
+            "{recs:?}"
+        );
+        assert!(
+            matches!(&recs[1], crate::records::Record::Gap { entity, reason, .. }
+            if entity == "car/_/hpc" && reason.contains("10.9.0.3:9470")),
             "{recs:?}"
         );
         std::fs::remove_dir_all(&dir).ok();
