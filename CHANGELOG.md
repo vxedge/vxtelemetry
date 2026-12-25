@@ -6,6 +6,13 @@ All notable changes to this repo are documented here. Format follows
 
 ## [Unreleased]
 
+### Added
+
+- A scrape target that `entities.json` maps in `scrape_via` is read from that address instead: a node's exporter,
+  on an address only its slice reaches, is read through the page of vxedged's exporter that fetches it inside the
+  node's namespace. The target stays its own identity: its samples and gaps name the entity it is bound to, and
+  it stays required or optional as the workspace declares it.
+
 ## [0.12.0] - 2026-12-24
 
 `sample` measures CPU over the time that passed between two observations of the same process, and can record host
